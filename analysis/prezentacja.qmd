@@ -1,0 +1,233 @@
+---
+title: "Turystyka na świecie"
+author: "Autor prezentacji"
+date: "2026-12-01"
+bibliography: references.bib
+format:
+  revealjs:
+    embed-resources: true
+    theme: simple
+    slide-number: true
+    fontsize: 20px
+
+---
+```{r}
+
+#| include: false
+
+library(tidyverse)
+library(ggplot2)
+library(plotly)
+library(kableExtra)
+library(WDI)
+
+```
+
+
+```{r}
+turystyka <- WDI(
+  country = c("FR", "ES", "IT", "PL", "DE", "GR"),
+  indicator = "ST.INT.ARVL",
+  start = 2010,
+  end = 2019
+)
+```
+
+# Turystyka na świecie
+
+Najpopularniejsze kierunki podróży.
+
+Porównanie wybranych państw w latach 2010–2019.
+
+# Wprowadzenie
+
+Turystyka jest ważną częścią gospodarki wielu państw.
+
+- Pozwala poznawać nowe miejsca.
+- Umożliwia poznawanie innych kultur.
+- Wspiera rozwój gospodarki.
+- Tworzy miejsca pracy.
+
+# Cel prezentacji
+
+- Porównanie popularności wybranych krajów.
+- Analiza zmian liczby turystów.
+- Sprawdzenie, które kraje odwiedza najwięcej turystów.
+- Przedstawienie danych za pomocą tabel i wykresów.
+
+# O danych
+
+Dane pochodzą z Banku Światowego (@worldbank).
+
+- Liczba obserwacji: `r nrow(turystyka)`
+- Liczba zmiennych: `r ncol(turystyka)`
+- Badane lata: 2010–2019.
+- Wskaźnik: liczba przyjazdów turystów zagranicznych.
+Dane pobrano za pomocą pakietu @wdi.
+
+# Wybrane kraje
+
+W prezentacji porównujemy sześć państw:
+
+- Francja
+- Hiszpania
+- Włochy
+- Polska
+- Niemcy
+- Grecja
+
+Dane pozwalają sprawdzić, jak zmieniała się popularność tych kierunków.
+
+# Pierwsze obserwacje
+
+```{r}
+knitr::kable(
+  head(turystyka),
+  caption = "Pierwsze obserwacje danych o turystyce"
+)
+```
+
+# Turystyka w 2019 roku
+
+```{r}
+turystyka_2019 <- turystyka %>%
+  filter(year == 2019) %>%
+  filter(!is.na(ST.INT.ARVL))
+
+turystyka_2019 %>%
+  select(country, ST.INT.ARVL) %>%
+  kbl(caption = "Przyjazdy turystów zagranicznych w 2019 roku") %>%
+  kable_classic(full_width = FALSE)
+```
+
+# Liczba turystów w poszczególnych krajach
+
+```{r}
+ggplot(turystyka_2019,
+       aes(x = country, y = ST.INT.ARVL, fill = country)) +
+  geom_col() +
+  labs(
+    title = "Przyjazdy turystów w 2019 roku",
+    x = "Kraj",
+    y = "Liczba przyjazdów"
+  ) +
+  theme_minimal()
+```
+
+# Zmiany liczby turystów w latach 2010–2019
+
+```{r}
+ggplot(turystyka,
+       aes(x = year, y = ST.INT.ARVL, color = country)) +
+  geom_line(na.rm = TRUE) +
+  labs(
+    title = "Zmiany liczby przyjazdów turystów",
+    x = "Rok",
+    y = "Liczba przyjazdów",
+    color = "Kraj"
+  ) +
+  theme_minimal()
+```
+
+# Porównanie krajów
+
+```{r}
+ggplot(turystyka_2019,
+       aes(x = reorder(country, ST.INT.ARVL),
+           y = ST.INT.ARVL,
+           fill = country)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Ranking wybranych krajów",
+    x = "Kraj",
+    y = "Liczba przyjazdów"
+  ) +
+  theme_minimal()
+```
+
+# Interaktywny wykres turystyki
+
+```{r}
+plot_ly(
+  turystyka,
+  x = ~year,
+  y = ~ST.INT.ARVL,
+  color = ~country,
+  type = "scatter",
+  mode = "lines"
+)
+```
+
+# Popularne kierunki turystyczne
+
+::: columns
+
+::: {.column width="50%"}
+
+![Francja – Paryż](fig/francja.jpg){width=90%}
+
+:::
+
+::: {.column width="50%"}
+
+![Grecja – Santorini](fig/grecja.jpeg){width=90%}
+
+:::
+
+:::
+
+
+# Dwa popularne kierunki
+
+::: columns
+
+::: {.column width="50%"}
+
+### Francja
+
+- Zabytki i muzea.
+- Paryż i Wieża Eiffla.
+- Kuchnia francuska.
+
+:::
+
+::: {.column width="50%"}
+
+### Grecja
+
+- Wyspy i plaże.
+- Zabytki starożytności.
+- Kuchnia śródziemnomorska.
+
+:::
+
+:::
+
+# Ciekawostki o turystyce
+
+::: {.callout-note title="Informacja"}
+Turystyka zagraniczna jest ważnym źródłem dochodów wielu państw.
+:::
+
+::: {.callout-tip title="Wskazówka"}
+Wykres liniowy pozwala obserwować zmiany popularności krajów na przestrzeni lat.
+:::
+
+::: {.callout-warning title="Uwaga"}
+Liczba przyjazdów nie oznacza liczby różnych osób. Jedna osoba może odbyć kilka podróży.
+:::
+
+# Wnioski
+
+- Popularność kierunków turystycznych różni się między państwami.
+- Liczba przyjazdów zmienia się w kolejnych latach.
+- Tabele i wykresy ułatwiają porównywanie danych.
+- Turystyka ma duże znaczenie dla gospodarki.
+
+
+# Literatura
+
+::: {#refs}
+:::
+
