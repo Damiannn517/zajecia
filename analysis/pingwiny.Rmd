@@ -1,0 +1,129 @@
+
+---
+title: "Pingwiny z archipelagu Palmer"
+author: "Damian Lekki"
+date: "2026-12-01"
+output:
+  workflowr::wflow_html:
+    toc: true
+bibliography: references.bib
+---
+
+```{r}
+#| include: false
+
+library(tidyverse)
+library(palmerpenguins)
+library(kableExtra)
+library(plotly)
+```
+
+# O danych
+
+Zbiór danych `penguins` przedstawia informacje o pingwinach z archipelagu Palmer.
+
+- Zbiór zawiera **`r nrow(penguins)` obserwacji**.
+- Zawiera **`r ncol(penguins)` zmiennych**.
+- Dane obejmują trzy gatunki pingwinów: Adelie, Chinstrap i Gentoo.
+- Zawierają informacje o:
+  - gatunku pingwina,
+  - wyspie, na której występuje,
+  - długości i głębokości dzioba,
+  - długości płetwy,
+  - masie ciała,
+  - płci pingwina.
+Źródło danych: @palmerpenguins.
+
+# Średnie wartości dla gatunków
+
+```{r}
+penguins %>%
+  group_by(species) %>%
+  summarise(
+    Srednia_masa_ciala = mean(body_mass_g, na.rm = TRUE),
+    Srednia_dlugosc_dzioba = mean(bill_length_mm, na.rm = TRUE)
+  ) %>%
+  kbl(
+    caption = "Średnia masa ciała i długość dzioba według gatunku"
+  ) %>%
+  kable_classic()
+```
+
+# Zależność masy ciała od długości płetwy
+
+```{r}
+ggplot(penguins, aes(x = flipper_length_mm,
+                     y = body_mass_g,
+                     color = species)) +
+  geom_point(na.rm = TRUE) +
+  labs(
+    title = "Masa ciała a długość płetwy pingwinów",
+    x = "Długość płetwy (mm)",
+    y = "Masa ciała (g)",
+    color = "Gatunek"
+  ) +
+  theme_minimal()
+```
+Wykres utworzono za pomocą pakietu @ggplot2.
+# Interaktywny wykres pingwinów
+
+```{r}
+plot_ly(
+  data = penguins,
+  x = ~flipper_length_mm,
+  y = ~body_mass_g,
+  color = ~species,
+  type = "scatter",
+  mode = "markers"
+) %>%
+  layout(
+    title = "Masa ciała a długość płetwy pingwinów",
+    xaxis = list(title = "Długość płetwy (mm)"),
+    yaxis = list(title = "Masa ciała (g)")
+  )
+```
+
+
+# Gatunki pingwinów
+
+::: columns
+
+::: {.column width="40%"}
+
+![Przykładowy pingwin](pingwin.jpg){width=100%}
+
+:::
+
+::: {.column width="60%"}
+
+**Adelie**
+- Czarna głowa i białe obwódki wokół oczu.
+
+**Chinstrap**
+- Charakterystyczny czarny pasek pod brodą.
+
+**Gentoo**
+- Biała plama nad oczami i pomarańczowy dziób.
+
+:::
+
+:::
+
+# Wnioski
+
+::: {.callout-note title="Informacja"}
+Zbiór danych penguins zawiera informacje o trzech gatunkach pingwinów: Adelie, Chinstrap i Gentoo.
+:::
+
+::: {.callout-tip title="Wskazówka"}
+Wykresy pozwalają porównać masę ciała i długość płetwy poszczególnych gatunków.
+:::
+
+::: {.callout-warning title="Uwaga"}
+W zbiorze występują brakujące wartości, dlatego podczas obliczania średnich zastosowano na.rm = TRUE.
+:::
+
+# Literatura
+
+::: {#refs}
+:::
